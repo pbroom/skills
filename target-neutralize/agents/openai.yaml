@@ -1,0 +1,4 @@
+interface:
+  display_name: "Target Neutralize"
+  short_description: "Save a check, fix the example and verify the repair"
+  default_prompt: "Use $target-neutralize to save a reusable check for this issue, fix the affected example and verify it."

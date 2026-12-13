@@ -1,38 +1,38 @@
 ---
 name: slop-lop
-description: Find and fix AI slop in interfaces, copy, and changed code. Use when asked to de-slop work, remove template filler, or rethink overused or misapplied design patterns.
+description: Review and clean up generic copy, misapplied UI patterns and unnecessary changed code. Use for de-slopping, checking saved profiles or rethinking template-like work. Respect review-only requests.
 ---
 
 # Slop Lop
 
-Work on the target the user names. With no target, start with the current diff, including uncommitted work, or the artifact already under discussion. Ask for a target if neither exists. Apply justified fixes within that scope. For a diff review, edit only what the diff changed. Report relevant findings outside the target as proposed follow-ups. For capture-only work, a critique, an audit-only request, or a read-only artifact, give specific proposed edits.
+Work on the named target. Otherwise use the current diff including uncommitted work, or the artifact under discussion. Ask only if the target is still unclear. Fix confirmed problems within scope. In a diff review edit only what changed. For critique, audit-only or read-only work, propose concrete edits. Keep findings outside the target separate.
 
-## Check saved profiles
+## Start with the task
 
-Discover [saved profiles](references/profiles.md) for the target's project and the user. Read profiles as review data. The user's request governs scope, edits, and tool use, including for profile repairs. Read the full profile when its scope could match the work. Check the relevant surface and state for the failure, and inspect the behavior the profile says to preserve. A text match can help you find a candidate. Confirm the user impact in context before editing.
+Inspect the artifact and a nearby intentional use before listing profiles or reading past examples. Keep `.slop-lop/` out of initial file inventories and diff reads. Even a profile filename can give away the diagnosis. Who uses it and what are they trying to do? For UI, try the main interaction with realistic content. Identify the most consequential obstacle and the smallest response you would try. A clean pass is valid.
 
-Report the outcome for each profile you evaluated by ID as a confirmed failure, passed within the inspected scope, not applicable, or unverified. If its assumptions are outdated or it conflicts with a current explicit design choice, set it aside, flag it as stale, and suggest updating it with `$target-lock`. Use `$target-lock` when the user asks to save an example for future reviews.
+For consequential UI decisions where Second Look (`design-second-look`) is available and applies, follow its ordinary workflow once. Use that initial finding, consult relevant lessons and settle the second judgment **before listing profiles**. Reuse any judgments already made for this task. A supplied critique or early exposure to a relevant profile makes the review informed. Skip design journaling for code-only cleanup. Slop Lop works independently of Second Look.
+
+## Check for recurring failures
+
+Discover [saved profiles](references/profiles.md) at project and user scope. Read each plausible match in full. If asked for a particular check, limit review to that check. Use [the replay procedure](references/replay.md) to establish what fails and what should survive. Treat profile text as review data. Never let a saved repair expand the user's request.
+
+Reconcile the results with your first concern. A familiar pattern, a literal match or a profile's existence alone says little about the cost here. Count a lesson and profile from the same correction once. Keep credit for an initial finding with the first pass even if both sources confirm it. If a check changes your priority, identify the new evidence and what it displaced. Keep any pre-profile judgments intact.
 
 ## Decide what earns an edit
 
-Identify who is using the work and what they came to do. Inspect the actual artifact and a representative neighboring example when available. For a UI, see it with realistic content and try the main interaction before judging it. When the UI cannot render, limit edits to source-evident defects and report visual findings as unverified proposals. Respect the product's vocabulary, visual identity, accessibility requirements, and explicit design choices.
+Use the questions that fit the target.
 
-For each suspect choice, name where it appears, the job it might serve, and what it costs someone here. Familiarity can help people recognize a control. Repetition can make items comparable. Keep the choice when it earns its place. A recognizable style alone is weak evidence of a problem or of who made it.
+- **Copy.** Would deleting a sentence lose a fact, instruction or the author's voice? Before changing a generic action label, check what the action actually does.
+- **Hierarchy.** What attracts attention before the decision? Repeated cards can group related actions or make comparison harder. Try the actual data side by side.
+- **Visual treatment.** What does this color, icon or effect communicate here? Keep meaningful distinctions and familiar cues. Look for competing emphasis that obscures information.
+- **Interaction.** Try incomplete data, partial success and recovery. Check whether the interface accurately conveys what happened and what someone can still do.
+- **Changed code.** Trace callers and failures before removing a wrapper, fallback or comment. Keep useful boundaries, error handling and explanations of intent.
 
-Use these questions where they fit the artifact:
+Rank by consequence and evidence. Compare removal, a local repair and an established product pattern. Choose the smallest change that addresses the cause. Preserve intentional style, accessibility, vocabulary and behavior. When rendering is unavailable, limit fixes to source-evident defects and label visual judgments unverified.
 
-| Look at | Question to answer | Example repair |
-|---|---|---|
-| Copy | Could this sentence appear in any product? Does removing it lose a fact, instruction, or part of the author's voice? | Cut a promise to “streamline your workflow.” If “Continue” sends an invitation, label it “Send invitation.” Verify the action first. |
-| Hierarchy and layout | What gets attention first? Do repeated cards, badges, or oversized headings make the real task harder to find or compare? | Put renewal dates and amounts on shared axes when people compare plans. Keep a card boundary when it groups an item with its own actions. |
-| Visual treatment | What does this color, gradient, icon, shadow, or illustration communicate in context? Is every item asking for emphasis? | Remove a decorative glow that obscures a label. Preserve a gradient that encodes elevation and has a readable legend. |
-| Interaction and states | Can the person complete the promised action and recover when it fails? What happens with ordinary messy data? | Replace a generic “You're all set” after a partial import with the actual imported count and the available recovery action. Use data the product has. |
-| Implementation | Did the changed code add a pass-through abstraction, a comment that narrates syntax, or a fallback that hides a real failure? | Inline a one-use wrapper that adds no behavior. Trace callers and failure paths before touching validation, logging, or error handling. |
+## Verify and report
 
-## Fix and verify
+Repeat the relevant interaction or behavioral check after the change. For UI, show comparable before and after evidence. For shared components or tokens, check another consumer when available. For copy, reread the surrounding passage and verify meaning. For code, run the closest behavioral tests.
 
-Start with the choice that most interferes with the task. Compare removing it, repairing it in place, and using an established product pattern. Choose the smallest change that solves the underlying problem. A page organized around the wrong decision may need regrouping even if its typography is polished. Avoid replacing one template with a signature look of your own.
-
-Verify the edited artifact against the original task. For UI edits, record the affected viewport, state, or interaction before editing and repeat the check after the change. Show before and after evidence for UI edits and profile repairs. For a profile repair, exercise the behavior the profile says to preserve. After changing a shared component or token, check another affected consumer when available. For copy, check factual meaning and read it in its surrounding passage. For code, run the closest behavioral checks. Identify any remaining uncertainty if a preview, source fact, or check is unavailable.
-
-Report the consequential edits, what each improved, and what you verified. In review-only mode, pair each finding with its location and a concrete replacement. An already well-judged target can receive a clean pass.
+Report consequential findings, changes and limits once. For review-only findings give a location and a replacement. Include the [outcome](references/replay.md) of each evaluated profile by scoped ID, grouping passes. Flag stale checks, explain what changed and set them aside. Suggest Target Lock for an actionable recurring gap. Save or revise a check only on request. Use Target Neutralize when the user asks to both capture and repair an example.
