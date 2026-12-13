@@ -12,13 +12,25 @@ from pathlib import Path
 PROFILE_FIELDS = ("title", "applies_to", "failure", "impact", "preserve", "repair", "verify")
 
 
+def unique_object(pairs):
+    # JSON's default last-value-wins behavior can silently replace a check.
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate field: {key!r}")
+        result[key] = value
+    return result
+
+
 def read_profile(path):
     if path.suffix != ".json" or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", path.stem):
         raise ValueError("expected a lowercase, hyphenated ID with a .json extension")
+    if not path.resolve(strict=True).is_relative_to(path.parent.resolve()):
+        raise ValueError("profile points outside its directory")
     if not path.is_file():
         raise ValueError("expected a regular file")
 
-    profile = json.loads(path.read_text(encoding="utf-8"))
+    profile = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     if not isinstance(profile, dict):
         raise ValueError("expected a JSON object")
     unknown = profile.keys() - {*PROFILE_FIELDS, "literal"}
@@ -35,6 +47,20 @@ def read_profile(path):
     return profile
 
 
+def profile_paths(root, directory):
+    # Both folders are optional. A dangling link at either level is a failed lookup.
+    for folder in (directory.parent, directory):
+        try:
+            resolved = folder.resolve(strict=True)
+        except FileNotFoundError:
+            if folder.is_symlink():
+                raise
+            return []
+        if not resolved.is_relative_to(root):
+            raise ValueError("profile directory points outside its root")
+    return sorted(path for path in directory.iterdir() if path.suffix == ".json")
+
+
 def list_profiles(project):
     codex_home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser()
     roots = (
@@ -46,11 +72,7 @@ def list_profiles(project):
     for scope, root, subdir in roots:
         directory = root / subdir / "profiles"
         try:
-            if not directory.resolve().is_relative_to(root):
-                raise ValueError("profile directory points outside its root")
-            paths = sorted(path for path in directory.iterdir() if path.suffix == ".json")
-        except FileNotFoundError:
-            continue
+            paths = profile_paths(root, directory)
         except (OSError, RuntimeError, ValueError) as error:
             print(f"{directory}: {error}", file=sys.stderr)
             failed = True
@@ -58,8 +80,6 @@ def list_profiles(project):
 
         for path in paths:
             try:
-                if not path.resolve().is_relative_to(directory.resolve()):
-                    raise ValueError("profile points outside its directory")
                 profile = read_profile(path)
             except (OSError, RuntimeError, ValueError) as error:
                 print(f"{path}: {error}", file=sys.stderr)

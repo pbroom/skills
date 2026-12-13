@@ -1,4 +1,4 @@
 interface:
-  display_name: "target-lock"
-  short_description: "Save an example as a reusable slop check"
-  default_prompt: "Use $target-lock to turn this annotated example into a check and show me the result."
+  display_name: "Target Lock"
+  short_description: "Save and replay a reusable check for this issue"
+  default_prompt: "Use $target-lock to save this example as a reusable check and replay it without editing the artifact."
